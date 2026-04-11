@@ -11,6 +11,8 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -41,7 +43,16 @@ public class AddPage extends HttpServlet {
            if(fileName!=null && content!=null)
            {
             String pagesDir=getServletContext().getRealPath("/pages");
-            String filePath=pagesDir+"/"+fileName;
+            Path pagesDirPath = Paths.get(pagesDir).toAbsolutePath().normalize();
+            Path resolvedPath = pagesDirPath.resolve(fileName).normalize();
+
+            // Prevent path traversal by ensuring resolved path is within pages directory
+            if (!resolvedPath.startsWith(pagesDirPath)) {
+                out.print("Invalid filename: path traversal detected");
+                return;
+            }
+
+            String filePath = resolvedPath.toString();
             File f=new File(filePath);
             if(f.exists())
             {
