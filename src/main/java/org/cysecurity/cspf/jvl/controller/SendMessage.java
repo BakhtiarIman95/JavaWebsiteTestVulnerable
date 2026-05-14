@@ -14,6 +14,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 import org.cysecurity.cspf.jvl.model.DBConnect;
  
 /**
@@ -34,7 +35,14 @@ public class SendMessage extends HttpServlet {
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         response.setContentType("text/html;charset=UTF-8");
-        
+
+             // Authentication check
+             HttpSession session = request.getSession(false);
+             if (session == null || !"1".equals(session.getAttribute("isLoggedIn"))) {
+                 response.sendRedirect(request.getContextPath() + "/login.jsp?err=Please login first");
+                 return;
+             }
+
              try
              {
                  PrintWriter out = response.getWriter();
@@ -42,7 +50,8 @@ public class SendMessage extends HttpServlet {
                             String recipient=request.getParameter("recipient");
                     String subject=request.getParameter("subject");
                  String msg=request.getParameter("msg");
-                 String sender=request.getParameter("sender");
+                 // Get sender from authenticated session, not user input
+                 String sender=(String) session.getAttribute("user");
                     if(con!=null && !con.isClosed() && request.getParameter("send")!=null)
                         {
                            //PreparedStatement to Prevent SQL Injection attack:       
